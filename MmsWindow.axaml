@@ -1,0 +1,292 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:IEDMonitor" x:Class="IEDMonitor.MmsWindow" Title="MMS — локальный симулятор IED"
+        Width="1110" Height="672" MinWidth="950" MinHeight="460" WindowStartupLocation="CenterOwner"
+        Background="#EDF2F6" Foreground="#173650" FontSize="13">
+  <Window.Styles>
+    <Style Selector="TextBlock">
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+    </Style>
+    <Style Selector="Button">
+      <Setter Property="HorizontalAlignment" Value="Stretch"/>
+      <Setter Property="HorizontalContentAlignment" Value="Center"/>
+      <Setter Property="Padding" Value="8,8"/>
+    </Style>
+    <Style Selector="ListBoxItem">
+      <Setter Property="Padding" Value="0"/>
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+    </Style>
+  </Window.Styles>
+  <Grid RowDefinitions="60,54,*,38">
+    <Border Background="#113854" Padding="18,0">
+      <Grid ColumnDefinitions="245,*,154">
+        <TextBlock FontSize="19" FontWeight="Bold" Foreground="#F4FAFF">MMS   /   Симулятор IED</TextBlock>
+        <TextBlock Name="Endpoint" Grid.Column="1" Foreground="#B7D3E3"/>
+        <Button Grid.Column="2" Name="ConnectButton" Content="Подключить" Background="#087E77" Foreground="#F4FAFF" FontWeight="SemiBold"/>
+      </Grid>
+    </Border>
+    <Grid Grid.Row="1" ColumnDefinitions="123,112,112,158,114,*,174,124" Margin="10,0">
+      <Button Name="CurrentTab" Content="Значения"/>
+      <Button Name="ChartsTab" Grid.Column="1" Content="Графики" Margin="4,0,0,0"/>
+      <Button Name="HistoryTab" Grid.Column="2" Content="История" Margin="4,0,0,0"/>
+      <Button Name="LimitsTab" Grid.Column="3" Content="Отклонения" Margin="4,0,0,0"/>
+      <Button Name="ProfilesTab" Grid.Column="4" Content="Профили" Margin="4,0,0,0"/>
+      <CheckBox Grid.Column="6" Name="AutoRead" Content="Опрос раз в 1 с" VerticalAlignment="Center"/>
+      <Button Name="ReadButton" Grid.Column="7" Content="Обновить" Background="#DEEBF2" Foreground="#113854"/>
+    </Grid>
+    <Grid Name="ProfilesPane" Grid.Row="2" Margin="10,0" Background="White" IsVisible="False"
+          RowDefinitions="62,*,44">
+      <Grid ColumnDefinitions="300,*,168" Margin="16,0">
+        <TextBlock FontSize="16" FontWeight="SemiBold" Text="Сохранить текущие настройки"/>
+        <TextBox Name="ProfileName" Grid.Column="1" Margin="0,0,10,0" MaxLength="60" IsEnabled="False"
+                 Watermark="Имя нового профиля" AutomationProperties.Name="Имя профиля" VerticalAlignment="Center"/>
+        <Button Grid.Column="2" Name="SaveProfile" Content="Сохранить" IsEnabled="False" Background="#087E77" Foreground="White"/>
+      </Grid>
+      <Grid Grid.Row="1" ColumnDefinitions="246,6,*">
+        <Grid RowDefinitions="36,*">
+          <Border Background="#DEEBF2">
+            <TextBlock Margin="14,0" FontWeight="SemiBold" Text="Профили мониторинга"/>
+          </Border>
+          <ListBox Grid.Row="1" Name="ProfileList" Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                   AutomationProperties.Name="Профили мониторинга">
+            <ListBox.ItemTemplate>
+              <DataTemplate>
+                <Border Height="42" Padding="14,0">
+                  <TextBlock Text="{Binding}" ToolTip.Tip="{Binding}"/>
+                </Border>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </Grid>
+        <Border Grid.Column="1" Background="#EDF2F6"/>
+        <Grid Grid.Column="2" RowDefinitions="36,*,54">
+          <Border Background="#DEEBF2">
+            <TextBlock Name="ProfileTitle" Margin="16,0" Text="Предпросмотр" FontWeight="SemiBold"/>
+          </Border>
+          <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel>
+              <Grid ColumnDefinitions="156,*" RowDefinitions="42,38" Margin="16,4,0,6">
+                <TextBlock Text="Сигналы графика" Foreground="#587188"/>
+                <TextBlock Name="ProfileSignals" Grid.Column="1" FontWeight="SemiBold"/>
+                <TextBlock Grid.Row="1" Text="Период" Foreground="#587188"/>
+                <TextBlock Name="ProfilePeriod" Grid.Row="1" Grid.Column="1"/>
+              </Grid>
+              <Grid ColumnDefinitions="*,146,124,124" Background="#EDF2F6" Height="34">
+                <TextBlock Margin="16,0" Text="Сигнал MX"/>
+                <TextBlock Grid.Column="1" Text="Диапазон"/>
+                <TextBlock Grid.Column="2" Text="Гистерезис"/>
+                <TextBlock Grid.Column="3" Text="Выдержка, с"/>
+              </Grid>
+              <ItemsControl Name="ProfileRules">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Border BorderBrush="#E8EFF4" BorderThickness="0,0,0,1">
+                      <Grid ColumnDefinitions="*,146,124,124" Height="41">
+                        <Grid ColumnDefinitions="72,*" Margin="16,0,4,0">
+                          <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                          <TextBlock Grid.Column="1" Text="{Binding Caption}" Foreground="#587188" ToolTip.Tip="{Binding Caption}"/>
+                        </Grid>
+                        <TextBlock Grid.Column="1" Text="{Binding Limits}"/>
+                        <TextBlock Grid.Column="2" Text="{Binding Hysteresis}"/>
+                        <TextBlock Grid.Column="3" Text="{Binding Delay}"/>
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </ScrollViewer>
+          <Grid Grid.Row="2" ColumnDefinitions="132,*,180" Margin="16,0">
+            <Button Name="DeleteProfile" Content="Удалить" IsEnabled="False" Foreground="#A8363F" Background="#F8EBED"/>
+            <Button Name="LoadProfile" Grid.Column="2" Content="Применить профиль" IsEnabled="False" Background="#21607A" Foreground="White"/>
+          </Grid>
+        </Grid>
+      </Grid>
+      <Border Grid.Row="2" BorderBrush="#DEEBF2" BorderThickness="0,1,0,0">
+        <TextBlock Name="ProfileHint" Margin="16,0" Text="Подключите симулятор, чтобы восстановить настройки и выбрать профиль." Foreground="#587188"/>
+      </Border>
+    </Grid>
+    <Grid Name="LimitsPane" Grid.Row="2" Margin="10,0" Background="White" IsVisible="False"
+          RowDefinitions="48,32,1*,46,32,1*">
+      <Grid ColumnDefinitions="216,*,156" Margin="14,0">
+        <TextBlock Text="Контроль порогов" FontSize="16" FontWeight="SemiBold"/>
+        <TextBlock Name="LimitHint" Grid.Column="1" Foreground="#587188" Text="Подключите симулятор для настройки порогов."/>
+        <Button Grid.Column="2" Name="ApplyLimits" Content="Применить" Background="#087E77"
+                Foreground="White" IsEnabled="False"/>
+      </Grid>
+      <Grid Grid.Row="1" ColumnDefinitions="50,*,96,94,94,106,112,178" Background="#DEEBF2">
+        <TextBlock Text="Вкл." HorizontalAlignment="Center"/>
+        <TextBlock Grid.Column="1" Text="Сигнал MX"/>
+        <TextBlock Grid.Column="2" Text="Значение"/>
+        <TextBlock Grid.Column="3" Text="Нижний"/>
+        <TextBlock Grid.Column="4" Text="Верхний"/>
+        <TextBlock Grid.Column="5" Text="Гистерезис" ToolTip.Tip="Запас для возврата в норму в единицах сигнала"/>
+        <TextBlock Grid.Column="6" Text="Выдержка, с" ToolTip.Tip="Время за порогом до срабатывания"/>
+        <TextBlock Grid.Column="7" Text="Состояние"/>
+      </Grid>
+      <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled">
+        <ItemsControl Name="LimitEditors">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Border BorderBrush="#E8EFF4" BorderThickness="0,0,0,1">
+                <Grid ColumnDefinitions="50,*,96,94,94,106,112,178" Height="43">
+                  <CheckBox Name="UseLimits" Margin="14,0,0,0" IsChecked="{Binding Enabled, Mode=TwoWay}"
+                            AutomationProperties.Name="{Binding Caption}"/>
+                  <Grid Grid.Column="1" RowDefinitions="*,*" ToolTip.Tip="{Binding Reference}">
+                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                    <TextBlock Grid.Row="1" Text="{Binding Caption}" FontSize="11" Foreground="#587188" Margin="0,0,6,0"/>
+                  </Grid>
+                  <TextBlock Grid.Column="2" Text="{Binding Value}" Foreground="{Binding Color}" FontWeight="SemiBold"/>
+                  <TextBox Name="LowerLimit" Grid.Column="3" Text="{Binding Lower, Mode=TwoWay}" Margin="0,0,12,0"
+                           VerticalAlignment="Center" IsEnabled="{Binding #UseLimits.IsChecked}" AutomationProperties.Name="Нижний порог"/>
+                  <TextBox Name="UpperLimit" Grid.Column="4" Text="{Binding Upper, Mode=TwoWay}" Margin="0,0,12,0"
+                           VerticalAlignment="Center" IsEnabled="{Binding #UseLimits.IsChecked}" AutomationProperties.Name="Верхний порог"/>
+                  <TextBox Name="LimitHysteresis" Grid.Column="5" Text="{Binding Hysteresis, Mode=TwoWay}" Margin="0,0,12,0"
+                           VerticalAlignment="Center" IsEnabled="{Binding #UseLimits.IsChecked}" AutomationProperties.Name="Гистерезис"/>
+                  <TextBox Name="LimitDelay" Grid.Column="6" Text="{Binding Delay, Mode=TwoWay}" Margin="0,0,12,0"
+                           VerticalAlignment="Center" IsEnabled="{Binding #UseLimits.IsChecked}" AutomationProperties.Name="Выдержка в секундах"/>
+                  <TextBlock Grid.Column="7" Text="{Binding Status}" Foreground="{Binding Color}" FontWeight="SemiBold"
+                             FontSize="12" ToolTip.Tip="{Binding Range.Details}"/>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+      <Grid Grid.Row="3" ColumnDefinitions="Auto,*,148,174" Background="#EDF2F6">
+        <TextBlock Text="Журнал отклонений" Margin="14,0" FontSize="16" FontWeight="SemiBold"/>
+        <TextBlock Grid.Column="1" Name="DeviationCount" Foreground="#587188" Margin="14,0" HorizontalAlignment="Right"/>
+        <Button Grid.Column="2" Name="AckSelected" Content="Квитировать" ToolTip.Tip="Квитировать выбранное событие" Background="#087E77" Foreground="White"/>
+        <Button Grid.Column="3" Name="AckAll" Content="Квитировать все" Margin="6,0,0,0" Background="#DEEBF2" Foreground="#113854"
+                ToolTip.Tip="Квитировать все ожидающие события журнала, включая предыдущие сеансы"/>
+      </Grid>
+      <Grid Grid.Row="4" ColumnDefinitions="184,58,*,94,130,176,132" Background="#DEEBF2">
+        <TextBlock Text="Время UTC" Margin="14,0"/>
+        <TextBlock Grid.Column="1" Text="Сеанс"/>
+        <TextBlock Grid.Column="2" Text="Объект"/>
+        <TextBlock Grid.Column="3" Text="Значение"/>
+        <TextBlock Grid.Column="4" Text="Диапазон"/>
+        <TextBlock Grid.Column="5" Text="Событие"/>
+        <TextBlock Grid.Column="6" Text="Квитир. UTC"/>
+      </Grid>
+      <ListBox Name="DeviationRows" Grid.Row="5" Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+        <ListBox.ItemTemplate>
+          <DataTemplate>
+            <Border BorderBrush="#E8EFF4" BorderThickness="0,0,0,1">
+              <Grid ColumnDefinitions="184,58,*,94,130,176,132" Height="34">
+                <TextBlock Margin="14,0,0,0" FontSize="12" Text="{Binding Reading.Timestamp}"/>
+                <TextBlock Grid.Column="1" Text="{Binding Session}"/>
+                <TextBlock Grid.Column="2" Text="{Binding Reading.Reference}" ToolTip.Tip="{Binding Reading.Caption}"/>
+                <TextBlock Grid.Column="3" Text="{Binding Reading.Number}" FontWeight="SemiBold" ToolTip.Tip="{Binding Reading.QualityCode}"/>
+                <TextBlock Grid.Column="4" Text="{Binding Range}" ToolTip.Tip="{Binding Range.Details}"/>
+                <TextBlock Grid.Column="5" Text="{Binding Label}" Foreground="{Binding Color}" FontWeight="SemiBold" FontSize="12"/>
+                <TextBlock Grid.Column="6" Text="{Binding AckStatus}" ToolTip.Tip="{Binding AckTip}" Foreground="#365775" FontSize="12"/>
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+      <TextBlock Grid.Row="5" Name="EmptyDeviations" Text="Отклонений пока нет" HorizontalAlignment="Center" Foreground="#587188"/>
+    </Grid>
+    <Grid Name="MonitorPane" Grid.Row="2" Margin="10,0" Background="White" IsVisible="False"
+          ColumnDefinitions="234,6,*" RowDefinitions="54,*,36">
+      <TextBlock Margin="14,0" FontSize="15" FontWeight="SemiBold" Text="Сигналы"/>
+      <ScrollViewer Grid.Row="1">
+        <StackPanel Name="ChannelChoices" Margin="14,0,4,0" Spacing="6"/>
+      </ScrollViewer>
+      <Grid Grid.Row="2" ColumnDefinitions="*,*" Margin="10,0,10,4">
+        <Button Name="AllSignals" Content="Все" Padding="6,4"/>
+        <Button Name="NoSignals" Grid.Column="1" Content="Снять все" Margin="4,0,0,0" Padding="6,4"/>
+      </Grid>
+      <Border Grid.Column="1" Grid.RowSpan="3" Background="#EDF2F6"/>
+      <Grid Grid.Column="2" ColumnDefinitions="144,42,42,134,*,145" Margin="12,0">
+        <ComboBox Name="Period" SelectedIndex="0" VerticalAlignment="Center" HorizontalAlignment="Stretch"
+                  AutomationProperties.Name="Диапазон времени">
+          <ComboBoxItem Content="Вся история"/>
+          <ComboBoxItem Content="10 секунд"/>
+          <ComboBoxItem Content="30 секунд"/>
+          <ComboBoxItem Content="1 минута"/>
+          <ComboBoxItem Content="5 минут"/>
+        </ComboBox>
+        <Button Name="Earlier" Grid.Column="1" Content="←" Margin="6,0,0,0" ToolTip.Tip="Назад на половину интервала"/>
+        <Button Name="Later" Grid.Column="2" Content="→" Margin="6,0,0,0" ToolTip.Tip="Вперёд на половину интервала"/>
+        <Button Name="Latest" Grid.Column="3" Content="К последним" Margin="6,0,0,0"/>
+        <Button Name="ExportHistory" Grid.Column="5" Content="Экспорт CSV…" Background="#087E77"
+                Foreground="#F4FAFF" ToolTip.Tip="Сохранить выбранные сигналы за показанный период"/>
+      </Grid>
+      <Grid Grid.Column="2" Grid.Row="1">
+        <ScrollViewer Name="TrendScroll" HorizontalScrollBarVisibility="Disabled">
+          <local:TrendPlot Name="Trends" ClipToBounds="True"/>
+        </ScrollViewer>
+        <Grid Name="HistoryPane" RowDefinitions="36,*" IsVisible="False">
+          <Grid ColumnDefinitions="186,58,*,56,100,148" Background="#DEEBF2">
+            <TextBlock Margin="10,0" Text="Время UTC"/>
+            <TextBlock Grid.Column="1" Text="Сеанс"/>
+            <TextBlock Grid.Column="2" Text="Объект"/>
+            <TextBlock Grid.Column="3" Text="FC"/>
+            <TextBlock Grid.Column="4" Text="Значение"/>
+            <TextBlock Grid.Column="5" Text="Качество"/>
+          </Grid>
+          <ListBox Name="HistoryRows" Grid.Row="1" Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <ListBox.ItemTemplate>
+              <DataTemplate>
+                <Border BorderBrush="#E8EFF4" BorderThickness="0,0,0,1">
+                  <Grid ColumnDefinitions="186,58,*,56,100,148" Height="36">
+                    <TextBlock Margin="10,0,0,0" FontSize="12" Text="{Binding Reading.Timestamp}"/>
+                    <TextBlock Grid.Column="1" Text="{Binding Session}"/>
+                    <TextBlock Grid.Column="2" Text="{Binding Reading.Reference}" ToolTip.Tip="{Binding Reading.Caption}"/>
+                    <TextBlock Grid.Column="3" Text="{Binding Reading.Fc}"/>
+                    <TextBlock Grid.Column="4" FontWeight="SemiBold" Text="{Binding Reading.Value}"/>
+                    <TextBlock Grid.Column="5" Text="{Binding Reading.Validity}" Foreground="{Binding Reading.Color}"
+                               ToolTip.Tip="{Binding Reading.QualityCode}"/>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </Grid>
+        <TextBlock Name="MonitorEmpty" HorizontalAlignment="Center" Foreground="#587188"/>
+      </Grid>
+      <Grid Grid.Column="2" Grid.Row="2" ColumnDefinitions="*,Auto" Margin="12,0">
+        <TextBlock Name="PeriodLabel" Foreground="#587188"/>
+        <TextBlock Name="HistoryCount" Grid.Column="1" Foreground="#116968"/>
+      </Grid>
+    </Grid>
+    <Grid Name="CurrentPane" Grid.Row="2" RowDefinitions="56,34,*,38" Background="White" Margin="10,0">
+      <Grid ColumnDefinitions="228,*" Margin="14,0">
+        <ComboBox Name="NodeFilter" VerticalAlignment="Center" HorizontalAlignment="Stretch" AutomationProperties.Name="Логический узел"/>
+        <TextBox Grid.Column="1" Name="Query" Margin="10,0,0,0" VerticalAlignment="Center" Watermark="Поиск по пути, описанию или FC"/>
+      </Grid>
+      <Grid Grid.Row="1" ColumnDefinitions="2.2*,1.9*,52,100,156,212" Background="#DEEBF2">
+        <TextBlock Margin="14,0" Text="Объект"/>
+        <TextBlock Grid.Column="1" Text="Описание"/>
+        <TextBlock Grid.Column="2" Text="FC"/>
+        <TextBlock Grid.Column="3" Text="Значение"/>
+        <TextBlock Grid.Column="4" Text="Качество"/>
+        <TextBlock Grid.Column="5" Text="Метка времени UTC"/>
+      </Grid>
+      <TextBlock Name="Empty" Grid.Row="2" HorizontalAlignment="Center" Margin="16,0" Foreground="#587188" TextWrapping="Wrap"/>
+      <ListBox Grid.Row="2" Name="Readings" Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+        <ListBox.ItemTemplate>
+          <DataTemplate>
+            <Border BorderBrush="#E8EFF4" BorderThickness="0,0,0,1">
+              <Grid ColumnDefinitions="2.2*,1.9*,52,100,156,212" Height="48">
+                <TextBlock Margin="14,0,5,0" Text="{Binding Reference}" ToolTip.Tip="{Binding Reference}"/>
+                <TextBlock Grid.Column="1" Margin="0,0,6,0" Text="{Binding Caption}" ToolTip.Tip="{Binding Caption}"/>
+                <TextBlock Grid.Column="2" Foreground="#587188" Text="{Binding Fc}"/>
+                <TextBlock Grid.Column="3" FontWeight="SemiBold" FontSize="15" Text="{Binding Value}"/>
+                <TextBlock Grid.Column="4" Foreground="{Binding Color}" FontWeight="SemiBold" Text="{Binding Validity}" ToolTip.Tip="{Binding QualityCode}"/>
+                <TextBlock Grid.Column="5" Text="{Binding Timestamp}"/>
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+      <Grid Grid.Row="3" ColumnDefinitions="*,Auto" Margin="14,0">
+        <TextBlock Name="Count" Foreground="#587188"/>
+        <TextBlock Grid.Column="1" Text="Учебные данные   •   Только чтение" Foreground="#587188"/>
+      </Grid>
+    </Grid>
+    <TextBlock Grid.Row="3" Name="State" Margin="18,0" Foreground="#116968"/>
+  </Grid>
+</Window>

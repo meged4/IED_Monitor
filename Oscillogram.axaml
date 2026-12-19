@@ -1,0 +1,50 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:IEDMonitor" x:Class="IEDMonitor.Oscillogram"
+        Title="COMTRADE — IED Monitor" Width="1220" Height="740" MinWidth="960" MinHeight="540"
+        WindowStartupLocation="CenterOwner" Background="#EDF2F6" Foreground="#173650" FontSize="13">
+  <Window.Styles>
+    <Style Selector="TextBlock">
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+    </Style>
+    <Style Selector="Button">
+      <Setter Property="HorizontalContentAlignment" Value="Center"/>
+      <Setter Property="HorizontalAlignment" Value="Stretch"/>
+      <Setter Property="Margin" Value="3,0"/>
+      <Setter Property="Background" Value="#E1EBF3"/>
+      <Setter Property="Foreground" Value="#143B57"/>
+    </Style>
+  </Window.Styles>
+  <Grid RowDefinitions="60,54,*,48,34">
+    <Border Background="#113854" Padding="18,0">
+      <Grid ColumnDefinitions="190,*,86,198">
+        <TextBlock FontSize="20" FontWeight="Bold" Foreground="#F4FAFF">Осциллограмма</TextBlock>
+        <TextBlock Grid.Column="1" Name="FileTitle" Foreground="#BCD8EA" Margin="12,0"/>
+        <Button Grid.Column="2" Name="WaveDemo" Background="Transparent" Foreground="#F4FAFF" Content="Демо"/>
+        <Button Grid.Column="3" Name="WaveOpen" Background="#087E77" Foreground="#F4FAFF"
+                FontWeight="SemiBold" Padding="10,8" Content="Открыть CFG / DAT…"/>
+      </Grid>
+    </Border>
+    <Grid Grid.Row="1" Margin="12,0" ColumnDefinitions="*,44,44,44,44,124">
+      <TextBlock Name="Metadata" FontWeight="SemiBold" Margin="4,0"/>
+      <Button Name="PanLeft" Grid.Column="1" Content="←" ToolTip.Tip="Сдвинуть влево"/>
+      <Button Name="PanRight" Grid.Column="2" Content="→" ToolTip.Tip="Сдвинуть вправо"/>
+      <Button Name="ZoomOut" Grid.Column="3" Content="−" ToolTip.Tip="Уменьшить масштаб"/>
+      <Button Name="ZoomIn" Grid.Column="4" Content="+" ToolTip.Tip="Увеличить масштаб"/>
+      <Button Name="Fit" Grid.Column="5" Content="Вся запись"/>
+    </Grid>
+    <Grid Grid.Row="2" Margin="12,0" ColumnDefinitions="*,Auto" Background="White">
+      <local:WavePlot Name="Plot" ClipToBounds="True"/>
+      <ScrollBar Name="Channels" Grid.Column="1" Orientation="Vertical" SmallChange="78" AllowAutoHide="False"/>
+    </Grid>
+    <Border Grid.Row="3" Margin="12,0" Padding="16,0" Background="#DDEAF2">
+      <Grid ColumnDefinitions="170,170,*,Auto">
+        <TextBlock Name="CursorA" FontSize="15" FontWeight="SemiBold" Foreground="#007D78"/>
+        <TextBlock Name="CursorB" Grid.Column="1" FontSize="15" FontWeight="SemiBold" Foreground="#8445B6"/>
+        <TextBlock Name="Interval" Grid.Column="2" FontSize="15" FontWeight="SemiBold"/>
+        <TextBlock Name="Scale" Grid.Column="3"/>
+      </Grid>
+    </Border>
+    <TextBlock Grid.Row="4" Name="Hint" Margin="16,0" Foreground="#415D72" FontSize="12"/>
+  </Grid>
+</Window>

@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Desktop" Version="11.3.24" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.24" />
+    <EmbeddedResource Include="Demo.icd" />
+    <EmbeddedResource Include="examples/Feeder.cfg" LogicalName="Feeder.cfg" />
+    <EmbeddedResource Include="examples/Feeder.dat" LogicalName="Feeder.dat" />
+    <InternalsVisibleTo Include="Checks" />
+    <Compile Remove="checks/**/*.cs" />
+  </ItemGroup>
+  <PropertyGroup>
+    <MmsNative Condition="$([MSBuild]::IsOSPlatform('Linux'))">libiec61850.so</MmsNative>
+    <MmsNative Condition="$([MSBuild]::IsOSPlatform('Windows'))">iec61850.dll</MmsNative>
+    <MmsEnabled Condition="'$(MmsNative)' != '' and Exists('obj/mms/$(MmsNative)') and Exists('obj/mms/iec61850dotnet.dll')">true</MmsEnabled>
+    <DefineConstants Condition="'$(MmsEnabled)' == 'true'">$(DefineConstants);LIBIEC61850</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(MmsEnabled)' == 'true'">
+    <Reference Include="iec61850dotnet" HintPath="obj/mms/iec61850dotnet.dll" />
+    <None Include="obj/mms/$(MmsNative)" Link="$(MmsNative)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="obj/mms/COPYING" Link="libiec61850-COPYING" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

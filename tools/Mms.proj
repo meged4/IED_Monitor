@@ -1,0 +1,29 @@
+<Project DefaultTargets="Prepare">
+  <!-- Explicit opt-in. Keep upstream sources, licence and binaries outside the application sources. -->
+  <PropertyGroup>
+    <Base>$(MSBuildThisFileDirectory)../obj/mms</Base>
+    <Source>$(Base)/libiec61850</Source>
+    <Wrapper>$(Source)/dotnet/IEC61850forCSharp</Wrapper>
+    <Revision>852d5ec6b7b434e9c7ddd1869a1959482cbe41a8</Revision>
+    <Windows Condition="$([MSBuild]::IsOSPlatform('Windows'))">true</Windows>
+  </PropertyGroup>
+  <Target Name="Prepare">
+    <MakeDir Directories="$(Base)" />
+    <Exec Condition="!Exists('$(Source)/.git')" Command="git clone --quiet --depth 1 --branch v1.6.3 https://github.com/mz-automation/libiec61850.git &quot;$(Source)&quot;" />
+    <Exec WorkingDirectory="$(Source)" Command="git rev-parse HEAD" ConsoleToMSBuild="true">
+      <Output TaskParameter="ConsoleOutput" PropertyName="ActualRevision"/>
+    </Exec>
+    <Error Condition="'$(ActualRevision)' != '$(Revision)'" Text="Unexpected libIEC61850 revision." />
+    <Exec Command="git diff --exit-code HEAD --" WorkingDirectory="$(Source)" />
+    <Exec Command="dotnet build IEC61850.NET.csproj -c Release" WorkingDirectory="$(Wrapper)" />
+    <Exec Condition="'$(Windows)' != 'true'" Command="make -B -j4 dynlib CC=&quot;cc -include ../../../tools/mms_config.h&quot;" WorkingDirectory="$(Source)" />
+    <Exec Condition="'$(Windows)' == 'true'" Command="cmake -S . -B build -G &quot;Visual Studio 17 2022&quot; -A x64 -DBUILD_EXAMPLES=OFF -DBUILD_TESTS=OFF -DCONFIG_IEC61850_L2_GOOSE=OFF -DCONFIG_IEC61850_L2_SMV=OFF" WorkingDirectory="$(Source)" />
+    <Exec Condition="'$(Windows)' == 'true'" Command="cmake --build build --config Release --target iec61850-shared" WorkingDirectory="$(Source)" />
+    <ItemGroup>
+      <Native Include="$(Source)/build/libiec61850.so" Condition="'$(Windows)' != 'true'" />
+      <Native Include="$(Source)/build/**/Release/iec61850.dll" Condition="'$(Windows)' == 'true'" />
+    </ItemGroup>
+    <Error Condition="'@(Native)' == ''" Text="Native library missing." />
+    <Copy SourceFiles="@(Native);$(Wrapper)/bin/Release/netstandard2.0/iec61850dotnet.dll;$(Source)/COPYING" DestinationFolder="$(Base)" />
+  </Target>
+</Project>

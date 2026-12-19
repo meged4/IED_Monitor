@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="../examples/Demo-Revised.cid" LogicalName="Demo-Revised.cid" />
+    <Reference Include="iec61850dotnet" HintPath="../obj/mms/iec61850dotnet.dll" Condition="Exists('../obj/mms/iec61850dotnet.dll')" />
+    <ProjectReference Include="../IEDMonitor.csproj"/>
+    <PackageReference Include="Avalonia.Headless" Version="11.3.24"/>
+  </ItemGroup>
+</Project>

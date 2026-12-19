@@ -1,0 +1,201 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="IEDMonitor.Explorer" Title="IED Monitor" Width="1180" Height="730" MinWidth="960" MinHeight="580"
+        Background="#EDF2F6" Foreground="#17314B" FontSize="13">
+  <Window.Styles>
+    <Style Selector="TextBlock"><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="TextTrimming" Value="CharacterEllipsis"/></Style>
+    <Style Selector="TextBlock.title"><Setter Property="FontSize" Value="15"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
+    <Style Selector="TextBlock.label"><Setter Property="Foreground" Value="#587188"/><Setter Property="FontSize" Value="12"/></Style>
+    <Style Selector="ListBoxItem"><Setter Property="Padding" Value="0"/><Setter Property="HorizontalContentAlignment" Value="Stretch"/></Style>
+    <Style Selector="TreeViewItem"><Setter Property="MinHeight" Value="31"/></Style>
+  </Window.Styles>
+  <Grid RowDefinitions="60,*,Auto,36">
+    <Border Background="#113854" Padding="18,0">
+      <Grid ColumnDefinitions="40,174,*,70,116,128,164,134,92">
+        <TextBlock FontSize="28" Foreground="#4ED4BB" Text="∿"/>
+        <TextBlock Grid.Column="1" Margin="9,0,4,0" FontSize="21" FontWeight="Bold" Foreground="#F4FAFF" Text="IED Monitor"/>
+        <TextBlock Grid.Column="2" Foreground="#B7D3E3" Text="МЭК 61850"/>
+        <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Grid.Column="3" Name="DemoButton" Background="Transparent" Foreground="#F4FAFF" Margin="0,0,16,0" Content="Демо"/>
+        <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Grid.Column="4" Name="OpenButton" Padding="16,8" Background="#087E77" Foreground="#F4FAFF" FontWeight="SemiBold" Content="Открыть…" ToolTip.Tip="Открыть SCL или проект IED Monitor"/>
+        <Button Grid.Column="5" Name="CompareButton" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                Margin="10,0,0,0" Padding="10,8" Content="Сравнить…" Background="#21607A" Foreground="#F4FAFF"
+                ToolTip.Tip="Сравнить текущую модель со вторым файлом"/>
+        <Button Grid.Column="6" Name="SaveButton" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                Margin="8,0,0,0" Padding="6,8" Content="Сохранить проект…" Background="#DEEBF2" Foreground="#113854"/>
+        <Button Name="WaveButton" Grid.Column="7" Margin="8,0,0,0" Padding="8,8" Content="COMTRADE"
+                HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Background="#21607A"
+                Foreground="#F4FAFF" ToolTip.Tip="Просмотр осциллограмм CFG и DAT"/>
+        <Button Name="MmsButton" Grid.Column="8" Margin="8,0,0,0" Padding="8,8" Content="MMS"
+                HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Background="#21607A"
+                Foreground="#F4FAFF" ToolTip.Tip="Чтение локального симулятора IED"/>
+      </Grid>
+    </Border>
+    <Grid Grid.Row="1" Name="ModelPane" Margin="10" ColumnDefinitions="260,6,*,6,226">
+      <Grid Background="White" RowDefinitions="48,42,*,40" MinWidth="180">
+        <Grid ColumnDefinitions="*,Auto" Margin="14,0,10,0">
+          <TextBlock Classes="title">Обозреватель</TextBlock>
+          <Button Grid.Column="1" Name="FavoritesButton" Background="#E1F1F2" Foreground="#006964"
+                  ToolTip.Tip="Перейти к избранным сигналам" Padding="9,4" />
+        </Grid>
+        <ComboBox Name="Mode" Grid.Row="1" Margin="10,0,10,8" HorizontalAlignment="Stretch" SelectedIndex="0">
+          <ComboBoxItem Content="Модель данных"/>
+          <ComboBoxItem Content="Наборы данных"/>
+          <ComboBoxItem Content="Отчёты"/>
+          <ComboBoxItem Content="GOOSE"/>
+          <ComboBoxItem Content="Избранные сигналы"/>
+        </ComboBox>
+        <TreeView Name="Tree" Grid.Row="2" ScrollViewer.HorizontalScrollBarVisibility="Auto">
+          <TreeView.ItemTemplate>
+            <TreeDataTemplate ItemsSource="{Binding Children}">
+              <StackPanel Orientation="Horizontal" Spacing="7">
+                <Border Background="#E1F1F2" CornerRadius="3" Padding="5,2"><TextBlock Text="{Binding Kind}" FontSize="10" Foreground="#006964"/></Border>
+                <TextBlock Text="{Binding Name}" ToolTip.Tip="{Binding Description}"/>
+              </StackPanel>
+            </TreeDataTemplate>
+          </TreeView.ItemTemplate>
+        </TreeView>
+        <TextBlock Name="SourceFile" Grid.Row="3" Margin="16,0" Classes="label"/>
+      </Grid>
+      <GridSplitter Grid.Column="1" Background="Transparent" ResizeDirection="Columns"/>
+      <Grid Grid.Column="2" Background="White" RowDefinitions="48,44,36,*,36" MinWidth="390">
+        <TextBlock Name="Location" Classes="title" Margin="16,0" Foreground="#006F70"/>
+        <TextBox Grid.Row="1" Name="Search" Margin="14,0,14,10" Watermark="Поиск по имени, описанию, типу или значению"/>
+        <Grid Grid.Row="2" ColumnDefinitions="*,95,42,150" Background="#DEEBF2">
+          <TextBlock Margin="16,0" Name="FirstColumn" Text="Атрибут"/><TextBlock Grid.Column="1" Text="Тип"/>
+          <TextBlock Name="FcColumn" Grid.Column="2" Text="FC"/><TextBlock Grid.Column="3" Name="LastColumn" Text="Значение"/>
+        </Grid>
+        <TextBlock Grid.Row="3" Name="Empty" HorizontalAlignment="Center" Classes="label"/>
+        <ListBox Grid.Row="3" Name="Rows" Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+          <ListBox.ItemTemplate>
+            <DataTemplate>
+              <Border BorderBrush="#E8EFF4" BorderThickness="0,0,0,1">
+                <Grid ColumnDefinitions="*,95,42,150" Height="36">
+                  <TextBlock Margin="16,0,8,0" Text="{Binding Caption}" ToolTip.Tip="{Binding Item.Path}"/>
+                  <TextBlock Grid.Column="1" Text="{Binding Item.Type}"/>
+                  <TextBlock Grid.Column="2" Classes="label" Text="{Binding Item.Fc}"/>
+                  <TextBlock Grid.Column="3" Foreground="#00736D" FontWeight="SemiBold" Text="{Binding Display}" ToolTip.Tip="{Binding Display}"/>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <TextBlock Grid.Row="4" Name="Total" Classes="label" Margin="16,0"/>
+      </Grid>
+      <GridSplitter Grid.Column="3" Background="Transparent" ResizeDirection="Columns"/>
+      <Grid Grid.Column="4" Background="White" RowDefinitions="48,*" MinWidth="155">
+        <TextBlock Classes="title" Margin="16,0">Свойства</TextBlock>
+        <ScrollViewer Grid.Row="1"><StackPanel Name="Details" Margin="16,4,16,18"/></ScrollViewer>
+      </Grid>
+    </Grid>
+    <Grid Name="ComparisonPane" Grid.Row="1" Margin="10" Background="White" IsVisible="False"
+          RowDefinitions="54,49,34,*,40">
+      <Grid ColumnDefinitions="178,*,28,*,138" Margin="14,0">
+        <TextBlock Classes="title" Text="Сравнение SCL"/>
+        <TextBlock Grid.Column="1" Name="BeforeName" Foreground="#365972" FontWeight="SemiBold"/>
+        <TextBlock Grid.Column="2" Foreground="#087E77" Text="→" FontSize="18"/>
+        <TextBlock Grid.Column="3" Name="AfterName" Foreground="#365972" FontWeight="SemiBold"/>
+        <Button Name="BackButton" Grid.Column="4" Background="#E1F1F2" Foreground="#006964"
+                HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Content="К модели"/>
+      </Grid>
+      <Grid Grid.Row="1" ColumnDefinitions="172,162,*,142" Margin="14,0,14,12">
+        <ComboBox Name="ChangeFilter" SelectedIndex="0" HorizontalAlignment="Stretch" AutomationProperties.Name="Вид изменения">
+          <ComboBoxItem Content="Все изменения"/>
+          <ComboBoxItem Content="Добавлено"/>
+          <ComboBoxItem Content="Удалено"/>
+          <ComboBoxItem Content="Изменено"/>
+        </ComboBox>
+        <ComboBox Name="SectionFilter" Grid.Column="1" SelectedIndex="0" HorizontalAlignment="Stretch" Margin="10,0,0,0" AutomationProperties.Name="Раздел сравнения">
+          <ComboBoxItem Content="Все разделы"/>
+          <ComboBoxItem Content="Модель"/>
+          <ComboBoxItem Content="DataSet"/>
+          <ComboBoxItem Content="Отчёты"/>
+          <ComboBoxItem Content="GOOSE"/>
+        </ComboBox>
+        <TextBox Name="DiffSearch" Grid.Column="2" Margin="10,0" Watermark="Поиск по пути, полю или значению"/>
+        <Button Name="DiffExport" Grid.Column="3" HorizontalContentAlignment="Center" HorizontalAlignment="Stretch"
+                Background="#087E77" Foreground="#F4FAFF" Content="Экспорт CSV…" ToolTip.Tip="Сохранить видимые различия"/>
+      </Grid>
+      <Grid Grid.Row="2" ColumnDefinitions="130,94,2.4*,1.1*,*,*" Background="#DEEBF2">
+        <TextBlock Margin="14,0" Text="Изменение"/>
+        <TextBlock Grid.Column="1" Text="Раздел"/>
+        <TextBlock Grid.Column="2" Text="Путь в модели"/>
+        <TextBlock Grid.Column="3" Text="Поле"/>
+        <TextBlock Grid.Column="4" Text="Было"/>
+        <TextBlock Grid.Column="5" Text="Стало"/>
+      </Grid>
+      <TextBlock Grid.Row="3" Name="DiffEmpty" HorizontalAlignment="Center" Classes="title" Foreground="#587188"/>
+      <ListBox Grid.Row="3" Name="DiffRows" Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+        <ListBox.ItemTemplate>
+          <DataTemplate>
+            <Border BorderBrush="#E8EFF4" BorderThickness="0,0,0,1">
+              <Grid ColumnDefinitions="130,94,2.4*,1.1*,*,*" MinHeight="42">
+                <Border Margin="12,6,14,6" Background="{Binding Tint}" CornerRadius="3" VerticalAlignment="Center" Padding="6,4">
+                  <TextBlock Text="{Binding Label}" Foreground="{Binding Color}" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                </Border>
+                <TextBlock Grid.Column="1" Classes="label" Text="{Binding Section}"/>
+                <TextBlock Grid.Column="2" Margin="0,6,12,6" Text="{Binding Path}" TextWrapping="Wrap" MaxLines="2" ToolTip.Tip="{Binding Path}"/>
+                <TextBlock Grid.Column="3" Margin="0,0,8,0" Text="{Binding Field}" ToolTip.Tip="{Binding Field}"/>
+                <TextBlock Grid.Column="4" Margin="0,6,12,6" Text="{Binding Left}" TextWrapping="Wrap" MaxLines="2" ToolTip.Tip="{Binding Left}"/>
+                <TextBlock Grid.Column="5" Margin="0,6,16,6" Text="{Binding Right}" TextWrapping="Wrap" MaxLines="2" ToolTip.Tip="{Binding Right}"/>
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+      <Grid Grid.Row="4" ColumnDefinitions="*,Auto,Auto,Auto" Margin="14,0">
+        <TextBlock Classes="label" Name="DiffCount"/>
+        <TextBlock Grid.Column="1" Name="AddedCount" Foreground="DarkGreen"/>
+        <TextBlock Grid.Column="2" Name="RemovedCount" Margin="24,0" Foreground="Firebrick"/>
+        <TextBlock Grid.Column="3" Name="ModifiedCount" Foreground="SaddleBrown"/>
+      </Grid>
+    </Grid>
+    <Grid Grid.Row="2" Name="JournalPane" IsVisible="False" Height="241" Margin="10,0,10,8"
+          Background="White" RowDefinitions="48,28,*">
+      <Grid ColumnDefinitions="174,164,*,108,130" Margin="14,0">
+        <TextBlock Classes="title" Text="Журнал событий"/>
+        <ComboBox Name="JournalLevel" Grid.Column="1" SelectedIndex="0" HorizontalAlignment="Stretch"
+                  VerticalAlignment="Center" AutomationProperties.Name="Уровень события">
+          <ComboBoxItem Content="Все уровни"/>
+          <ComboBoxItem Content="Информация"/>
+          <ComboBoxItem Content="Предупреждение"/>
+          <ComboBoxItem Content="Ошибка"/>
+        </ComboBox>
+        <TextBox Grid.Column="2" Name="JournalSearch" Margin="12,0,0,0" VerticalAlignment="Center"
+                 Watermark="Поиск по времени, файлу или сообщению"/>
+        <TextBlock Grid.Column="3" Name="JournalCount" Classes="label" HorizontalAlignment="Center"/>
+        <Button Grid.Column="4" Name="ExportButton" Background="#087E77" Foreground="#F4FAFF"
+                HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                ToolTip.Tip="Сохранить видимые строки" Content="Экспорт CSV…"/>
+      </Grid>
+      <Grid Grid.Row="1" ColumnDefinitions="202,148,182,*" Background="#DEEBF2">
+        <TextBlock Margin="14,0" Text="Местное время"/>
+        <TextBlock Grid.Column="1" Text="Уровень"/>
+        <TextBlock Grid.Column="2" Text="Файл"/>
+        <TextBlock Grid.Column="3" Text="Сообщение"/>
+      </Grid>
+      <TextBlock Grid.Row="2" Name="JournalEmpty" HorizontalAlignment="Center" Classes="label" Text="Событий по фильтру нет"/>
+      <ListBox Grid.Row="2" Name="JournalRows" Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+        <ListBox.ItemTemplate>
+          <DataTemplate>
+            <Border BorderBrush="#E8EFF4" BorderThickness="0,0,0,1">
+              <Grid ColumnDefinitions="202,148,182,*" MinHeight="32">
+                <TextBlock Margin="14,0,4,0" Text="{Binding Timestamp}" Classes="label"/>
+                <TextBlock Grid.Column="1" Text="{Binding LevelName}" Foreground="{Binding Color}" FontWeight="SemiBold"/>
+                <TextBlock Grid.Column="2" Margin="0,0,12,0" Text="{Binding FileName}" ToolTip.Tip="{Binding FileName}"/>
+                <TextBlock Grid.Column="3" Margin="0,5,16,5" Text="{Binding Message}" TextWrapping="Wrap"
+                           MaxLines="3" ToolTip.Tip="{Binding Message}"/>
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </Grid>
+    <Border Grid.Row="3" Background="#DCE7EE" Padding="10,0,16,0">
+      <Grid ColumnDefinitions="150,*,Auto">
+        <Button Name="JournalButton" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                Padding="6,3" Background="#113854" Foreground="#F4FAFF" ToolTip.Tip="Показать или скрыть журнал событий"/>
+        <TextBlock Grid.Column="1" Margin="12,0" Name="Status"/>
+        <TextBlock Grid.Column="2" Foreground="#116968">●   Автономный режим</TextBlock>
+      </Grid>
+    </Border>
+  </Grid>
+</Window>

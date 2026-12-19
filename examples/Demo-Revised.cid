@@ -1,0 +1,58 @@
+<SCL xmlns="http://www.iec.ch/61850/2003/SCL">
+  <Header id="DemoRevision"/>
+  <Communication><SubNetwork name="StationBus">
+    <ConnectedAP iedName="BMRZ_01" apName="S1">
+      <GSE ldInst="LD0" cbName="MeterEvents">
+        <Address>
+          <P type="MAC-Address">01-0C-CD-01-00-01</P>
+          <P type="APPID">1002</P>
+          <P type="VLAN-ID">00B</P>
+          <P type="VLAN-PRIORITY">4</P>
+        </Address>
+        <MinTime unit="s" multiplier="m">4</MinTime>
+        <MaxTime unit="s" multiplier="m">1000</MaxTime>
+      </GSE>
+    </ConnectedAP>
+  </SubNetwork></Communication>
+  <IED name="BMRZ_01" desc="БМРЗ • демонстрационная модель">
+    <AccessPoint name="S1"><Server><LDevice inst="LD0" desc="Защита фидера">
+      <LN0 lnClass="LLN0" inst="" lnType="Common">
+        <DataSet name="Measurements" desc="Измерения фидера">
+          <FCDA ldInst="LD0" lnClass="MMXU" lnInst="1" doName="Hz" daName="mag" fc="MX"/>
+          <FCDA ldInst="LD0" lnClass="MMXU" lnInst="1" doName="TotW" daName="mag" fc="MX"/>
+          <FCDA ldInst="LD0" lnClass="MMXU" lnInst="1" doName="TotPF" daName="mag" fc="MX"/>
+        </DataSet>
+        <ReportControl name="Events" buffered="true" datSet="Measurements" confRev="1" bufTime="250" intgPd="60000">
+          <TrgOps dchg="true" qchg="true" period="false"/>
+        </ReportControl>
+        <ReportControl name="Power" buffered="true" datSet="Measurements" confRev="2"/>
+        <GSEControl name="MeterEvents" type="GOOSE" appID="Feeder01" datSet="Measurements" confRev="2"/>
+      </LN0>
+      <LN lnClass="MMXU" inst="1" lnType="Meter" desc="Измерения">
+        <DOI name="Hz"><DAI name="mag"><Val>49.98</Val></DAI></DOI>
+        <DOI name="TotW"><DAI name="mag"><Val>350.0</Val></DAI></DOI>
+        <DOI name="TotVAr"><DAI name="mag"><Val>28.4</Val></DAI></DOI>
+        <DOI name="TotPF"><DAI name="mag"><Val>0.997</Val></DAI></DOI>
+      </LN>
+      <LN lnClass="XCBR" inst="1" lnType="Breaker" desc="Выключатель"/>
+      <LN lnClass="PTOC" inst="1" lnType="Protection" desc="Токовая защита"/>
+    </LDevice></Server></AccessPoint>
+  </IED>
+  <DataTypeTemplates>
+    <LNodeType id="Common" lnClass="LLN0"><DO name="Health" type="Status" desc="Состояние"/></LNodeType>
+    <LNodeType id="Meter" lnClass="MMXU">
+      <DO name="Hz" type="Measured" desc="Частота, Гц"/>
+      <DO name="TotW" type="Measured" desc="Активная мощность, кВт"/>
+      <DO name="TotVAr" type="Measured" desc="Реактивная мощность, квар"/>
+      <DO name="TotPF" type="Measured" desc="Коэффициент мощности"/>
+    </LNodeType>
+    <LNodeType id="Breaker" lnClass="XCBR"><DO name="Pos" type="Status" desc="Положение"/></LNodeType>
+    <LNodeType id="Protection" lnClass="PTOC"><DO name="Str" type="Status" desc="Пуск"/></LNodeType>
+    <DOType id="Measured" cdc="MV">
+      <DA name="mag" fc="MX" bType="FLOAT32" desc="Величина"><Val>0</Val></DA>
+      <DA name="q" fc="MX" bType="Quality" desc="Качество"/>
+      <DA name="t" fc="MX" bType="Timestamp" desc="Метка времени"/>
+    </DOType>
+    <DOType id="Status" cdc="SPS"><DA name="stVal" fc="ST" bType="BOOLEAN" desc="Состояние"><Val>false</Val></DA></DOType>
+  </DataTypeTemplates>
+</SCL>
